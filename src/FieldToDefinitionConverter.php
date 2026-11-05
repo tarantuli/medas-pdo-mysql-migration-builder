@@ -29,7 +29,9 @@ readonly class FieldToDefinitionConverter
                 $default .= ' on update current_timestamp()';
             }
         }
-        elseif ($field->hasDefault) {
+
+        // A null default is the absence of one; "not null default null" is invalid in MySQL
+        elseif ($field->hasDefault && $field->default !== null) {
             $serializedDefault = $driverHandler->serializer()->serialize($field->default);
             $default = ' default ' . $driverHandler->escape($database, $serializedDefault);
         }

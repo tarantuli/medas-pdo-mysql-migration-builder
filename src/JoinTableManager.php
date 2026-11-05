@@ -30,6 +30,19 @@ readonly class JoinTableManager
         bool            $ignoreExistingStructure = false
     ): iterable|null
     {
+        $joinBlueprint = $this->blueprint($sourceBlueprint, $field);
+
+        if ($joinBlueprint === null) {
+            return null;
+        }
+
+        return $this->builderResolver->find($database)
+            ->buildActions($database, $joinBlueprint, $ignoreExistingStructure);
+    }
+
+    // The structure of the join table for a collection field, null if the source has no primary key
+    public function blueprint(Blueprint $sourceBlueprint, Blueprint\Field $field): Blueprint|null
+    {
         if ($sourceBlueprint->primaryIndex() === null) {
             return null;
         }
@@ -81,8 +94,7 @@ readonly class JoinTableManager
             ->addForeignKey($idForeignKey)
             ->addForeignKey($valueForeignKey);
 
-        return $this->builderResolver->find($database)
-            ->buildActions($database, $joinBlueprint, $ignoreExistingStructure);
+        return $joinBlueprint;
     }
 
     private function getIdField(Blueprint $sourceBlueprint): Blueprint\Field
